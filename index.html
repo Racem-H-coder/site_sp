@@ -213,7 +213,7 @@
         }
 
         .parchment-letter.revealed {
-            max-height: 800px;
+            max-height: 2000px;
             opacity: 1;
             transform: translateY(0) scale(1);
             pointer-events: auto;
@@ -391,17 +391,9 @@
                     <span class="fairy-sparkle" style="bottom: 18px; left: 26px; animation-delay: 1.4s;"></span>
                     <span class="fairy-sparkle" style="bottom: 24px; right: 18px; animation-delay: 0.4s;"></span>
 
-                    <p class="font-handwriting text-2xl sm:text-3xl text-rose-700 mb-3">
-                        Ma très chère,
-                    </p>
-                    <p class="text-rose-950/85 text-sm sm:text-base leading-relaxed mb-3">
-                        Il y a des rencontres qui changent doucement la couleur des journées, sans même qu'on s'en rende compte. Depuis que je te connais, chaque moment passé avec toi a une saveur particulière.
-                    </p>
-                    <p class="text-rose-950/85 text-sm sm:text-base leading-relaxed mb-3">
-                        Ton sourire a ce pouvoir incroyable d'illuminer mes pensées, et ta présence rend tout plus simple, plus doux et plus beau. Tu es une personne vraiment spéciale à mes yeux.
-                    </p>
-                    <p class="font-handwriting text-xl sm:text-2xl text-amber-700 text-right mt-4">
-                        Avec toute ma tendresse ✨
+                    <button type="button" class="lang-toggle absolute top-2 right-3 z-10 text-[10px] leading-none px-2 py-1 rounded-full bg-white/80 border border-rose-200 text-rose-600 font-semibold shadow-sm cursor-pointer" onclick="toggleMsgLang()" title="Traduire en anglais / Translate">EN</button>
+                    <p id="letter-text" class="text-rose-950/85 text-sm sm:text-base leading-relaxed pt-4">
+                        Nheb nkollek haja men kalbi min kbal ama hmdlh rabi kteb tw Ena ma nhebbech tkoun juste wahda nahki maaha w netaarref aliha, ena nhebek tkouni enti el tofla elli nebni maaha haja behya, elli nich m3aha les beaux moments w hata les khaybin tofla li nahkilha kolchy tahkili kolchy nertehou li baadha. Nafarhou li baadhna ou nmoutou ala baadhna ou nwessiw baadhna , elli tkoun maaya fel farha w fel bakta . Nhebek tkoun rouhy inaya , partenaire mteii w inchallah fi nhar men el ayam marti w future femme. Ma nhebbech nistaajel aaal hatta chay, ama nhebek taaaref elli neyty m3ak sérieuse alerrekheeeeeerw elli ki netkhayel mosta9bli, nheb nal9ak enti fih.  Can u be my girlfriend?❤️
                     </p>
                 </div>
 
@@ -435,7 +427,8 @@
                 </div>
 
                 <!-- Message en direct effet machine à écrire -->
-                <div class="w-full min-h-[86px] bg-white/60 rounded-2xl p-4 border border-rose-100 mb-5 flex items-center justify-center">
+                <div class="relative w-full min-h-[86px] bg-white/60 rounded-2xl p-4 pt-6 border border-rose-100 mb-5 flex items-center justify-center">
+                    <button type="button" class="lang-toggle absolute top-1.5 right-2 z-10 text-[10px] leading-none px-2 py-1 rounded-full bg-white/80 border border-rose-200 text-rose-600 font-semibold shadow-sm cursor-pointer" onclick="toggleMsgLang()" title="Traduire en anglais / Translate">EN</button>
                     <p class="text-rose-950/90 text-sm sm:text-base leading-relaxed italic font-serif-romantic">
                         <span id="typewriter-text"></span><span id="typewriter-cursor" class="typewriter-cursor"></span>
                     </p>
@@ -510,7 +503,7 @@
            2. Entre ton adresse email pour recevoir ta clé d'accès gratuitement
            3. Remplace "TA_CLE_WEB3FORMS_ICI" ci-dessous par ta clé
            ===================================================================== */
-        const WEB3FORMS_ACCESS_KEY = "TA_CLE_WEB3FORMS_ICI";
+        const WEB3FORMS_ACCESS_KEY = "e807956e-dcf9-4e95-af5f-fb31add6f849";
 
         /* =====================================================================
            ÉTAT GLOBAL & NAVIGATION ENTRE LES ÉTAPES
@@ -622,6 +615,7 @@
             const nextWrap = document.getElementById('step2-next-wrap');
 
             envelope.classList.add('opened');
+            document.getElementById('envelope-container').style.paddingTop = '70px'; // le rabat s'ouvre vers le haut
             if (hint) hint.style.display = 'none';
 
             setTimeout(() => letter.classList.add('revealed'), 450);
@@ -633,10 +627,16 @@
         /* =====================================================================
            ÉTAPE 3 : MACHINE À ÉCRIRE + BOUQUET 3D
            ===================================================================== */
-        const typewriterMessage = "Chaque fleur de ce bouquet porte un petit morceau de ce que je ressens pour toi… Tu mérites toutes les fleurs du monde. 🌸";
+        const typewriterMessages = {
+            tn: 'Hedhi fleurs sghar menni lik, cadeau sghir yaaabberlek kaddech enti teezz  aaliya w kaddech nheb nchoufek dima fer7ana. ❤️ Ama hedha ken bouquet virtuel… khater bouquet i shih 😂 w ahla barcha yestannek menni nhar elli net9ablou fih ( wahafna ou tajem trawah bih ). 🌹❤️',
+            en: "These are little flowers from me to you, a small gift to show how precious you are to me and how much I love seeing you happy, always. ❤️ But this is only a virtual bouquet… because a real bouquet 😂 and a much prettier one is waiting for you from me on the day we meet (we'll stop by, and you can take it home with you). 🌹❤️"
+        };
+        const letterTexts = { tn: null, en: "I want to tell you something from my heart. I couldn't before, but thank God, God has now written it. I don't want you to be just someone I talk to and get to know. I want you to be the girl I build something good with, the one I share the beautiful moments with, and even the bad ones, a girl I can tell everything to, who tells me everything, so that we feel at ease afterwards. We'd make each other happy, we'd die for each other, we'd look after each other, the one who is with me in joy and in tears. I want you to be my soul, my eyes, my partner, and God willing, one day my wife, the woman of my future. I don't want to rush anything, but I want you to know that I'm serious with you, until the very end. When I imagine my future, I want to find you in it.  Can you be my girlfriend?❤️" };
+        let msgLang = 'tn';
 
         function startTypewriter() {
             const target = document.getElementById('typewriter-text');
+            const typewriterMessage = typewriterMessages[msgLang];
             const btn = document.getElementById('step3-next-btn');
             clearInterval(typewriterInterval);
             target.textContent = '';
@@ -651,6 +651,23 @@
                     btn.classList.add('btn-romantic', 'btn-glow', 'shadow-lg');
                 }
             }, 55);
+        }
+
+
+        /**
+         * Bouton "EN" : bascule la lettre et le message du bouquet entre derja et anglais
+         */
+        function toggleMsgLang() {
+            msgLang = (msgLang === 'tn') ? 'en' : 'tn';
+            const letter = document.getElementById('letter-text');
+            if (letterTexts.tn === null) letterTexts.tn = letter.textContent.trim();
+            letter.textContent = letterTexts[msgLang];
+            document.querySelectorAll('.lang-toggle').forEach(b => {
+                b.textContent = (msgLang === 'tn') ? 'EN' : 'TN';
+                b.title = (msgLang === 'tn') ? 'Translate to English' : 'Retour au derja';
+            });
+            // Si on est sur l'étape 3, on réécrit le message dans la nouvelle langue
+            if (currentStep === 3) startTypewriter();
         }
 
         function initStep3() {
@@ -992,6 +1009,7 @@
             isEnvelopeOpened = false;
             const envelope = document.getElementById('envelope');
             envelope.classList.remove('opened');
+            document.getElementById('envelope-container').style.paddingTop = '';
             document.getElementById('enchanted-letter').classList.remove('revealed');
             const hint = document.getElementById('envelope-hint');
             if (hint) hint.style.display = '';
