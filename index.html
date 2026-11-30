@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Une petite surprise pour toi ✨</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js pour le bouquet 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Polices Google Fonts élégantes et romantiques -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Variables et base */
+        :root {
+            --rose-pale: #fdf2f5;
+            --creme: #fffbf5;
+            --or-doux: #d4af37;
+            --rose-vif: #e11d48;
+            --rose-tendre: #f472b6;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #fffbf2 50%, #fce7f3 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            color: #4a2c3a;
+            margin: 0;
+            position: relative;
+        }
+
+        .font-serif-romantic {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Effet Glassmorphism élégant */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 20px 50px rgba(219, 112, 147, 0.14), 0 0 0 1px rgba(212, 175, 55, 0.15) inset;
+        }
+
+        /* Transitions fluides entre les étapes */
+        .step-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .step-section.active {
+            display: flex;
+        }
+
+        .step-section.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Animations subtiles */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(244, 114, 182, 0.35), 0 8px 20px rgba(225, 29, 72, 0.2); }
+            50% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.55), 0 10px 25px rgba(225, 29, 72, 0.35); }
+        }
+
+        @keyframes sparkleTwinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.7); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .animate-float {
+            animation: floatSlow 3.6s ease-in-out infinite;
+        }
+
+        .btn-glow {
+            animation: pulseGlow 2.8s ease-in-out infinite;
+        }
+
+        /* Bouton principal doré / rose */
+        .btn-romantic {
+            background: linear-gradient(135deg, #f43f5e 0%, #ec4899 60%, #d4af37 140%);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .btn-romantic:hover {
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(1.06);
+        }
+
+        .btn-romantic:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* --- ÉTAPE 2 : Enveloppe & Lettre Enchantée --- */
+        .envelope-wrapper {
+            position: relative;
+            width: 280px;
+            height: 185px;
+            margin: 0 auto;
+            cursor: pointer;
+            perspective: 1000px;
+            transition: transform 0.4s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-4px);
+        }
+
+        .envelope-body {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #ffe4ec, #fbcfe8);
+            border-radius: 14px;
+            box-shadow: 0 15px 35px rgba(225, 29, 72, 0.16);
+            border: 1.5px solid rgba(212, 175, 55, 0.4);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        /* Plis de l'enveloppe */
+        .envelope-body::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-bottom: 100px solid rgba(255, 255, 255, 0.45);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 105px solid #f9a8d4;
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(190, 24, 93, 0.15));
+        }
+
+        .envelope-wrapper.opened .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 82px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            background: radial-gradient(circle at 30% 30%, #fb7185, #be123c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(190, 18, 60, 0.4), inset 0 0 0 2px rgba(253, 224, 71, 0.5);
+            z-index: 5;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .envelope-wrapper.opened .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.4);
+            pointer-events: none;
+        }
+
+        /* Papier parchemin enchanté */
+        .parchment-letter {
+            background: linear-gradient(180deg, #fffdf7 0%, #fef6e9 100%);
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 0 35px rgba(244, 114, 182, 0.22), 0 12px 30px rgba(120, 53, 15, 0.08), inset 0 0 25px rgba(253, 230, 138, 0.25);
+            position: relative;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .parchment-letter.revealed {
+            max-height: 800px;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Étincelles autour de la lettre */
+        .fairy-sparkle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #fde047 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkleTwinkle 2.4s ease-in-out infinite;
+        }
+
+        /* Curseur machine à écrire */
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background-color: #e11d48;
+            margin-left: 3px;
+            vertical-align: middle;
+            animation: blinkCursor 0.8s infinite;
+        }
+
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Conteneur 3D */
+        #bouquet-container {
+            width: 100%;
+            height: 310px;
+            position: relative;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.85) 0%, rgba(252, 231, 243, 0.55) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #bouquet-container:active {
+            cursor: grabbing;
+        }
+
+        @media (min-width: 640px) {
+            #bouquet-container {
+                height: 350px;
+            }
+        }
+
+        /* Bouton "J'accepte" évolutif */
+        #btn-accept {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), font-size 0.28s ease, padding 0.28s ease, box-shadow 0.28s ease;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+            z-index: 30;
+        }
+
+        #btn-accept:hover {
+            filter: brightness(1.06);
+        }
+
+        /* Bouton "Je n'accepte pas" fuyant */
+        #btn-decline {
+            transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+            z-index: 40;
+            user-select: none;
+        }
+
+        /* Canvas arrière-plan cœurs & confettis */
+        #bg-canvas, #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        #bg-canvas {
+            z-index: 0;
+        }
+
+        #confetti-canvas {
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Arrière-plan animé : cœurs subtils et paillettes dorées -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Canvas pour l'explosion de confettis et cœurs à la fin -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Indicateur discret de progression -->
+    <div id="progress-dots" class="fixed top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 bg-white/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/80 shadow-sm">
+        <span class="dot w-2.5 h-2.5 rounded-full bg-rose-500 transition-all duration-300" data-step="1"></span>
+        <span class="dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300" data-step="2"></span>
+        <span class="dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300" data-step="3"></span>
+        <span class="dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300" data-step="4"></span>
+    </div>
+
+    <!-- Conteneur principal -->
+    <main class="relative z-10 w-full max-w-lg mx-auto my-12 flex flex-col items-center justify-center">
+
+        <!-- =========================================================
+             ÉTAPE 1 : PAGE D'ACCUEIL
+             ========================================================= -->
+        <section id="step-1" class="step-section active visible w-full flex-col items-center">
+            <div class="glass-card w-full rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center">
+                <!-- Icône animée Cœur / Enveloppe -->
+                <div class="animate-float mb-6 w-20 h-20 rounded-2xl bg-gradient-to-br from-rose-100 to-amber-50 border border-amber-200/60 flex items-center justify-center shadow-inner">
+                    <svg class="w-11 h-11 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" fill="#fff1f2"/>
+                        <path d="m4 8 8 5.5L20 8"/>
+                        <path d="M12 11.2c-.7-1.1-2.4-1.1-3 .1-.5 1 .3 2.2 3 3.7 2.7-1.5 3.5-2.7 3-3.7-.6-1.2-2.3-1.2-3-.1Z" fill="#f43f5e" stroke="none"/>
+                    </svg>
+                </div>
+
+                <span class="text-xs uppercase tracking-[0.22em] text-amber-600/90 font-semibold mb-2">Pour quelqu'un d'unique</span>
+                <h1 class="font-serif-romantic text-3xl sm:text-4xl font-bold text-rose-950 leading-tight mb-4">
+                    Merci d'avoir ouvert ce message ✨
+                </h1>
+                <p class="text-rose-900/75 text-base sm:text-lg leading-relaxed mb-8 max-w-sm">
+                    J'ai préparé une petite surprise rien que pour toi… Prends quelques secondes.
+                </p>
+
+                <button onclick="goToStep(2)" class="btn-romantic btn-glow px-8 py-3.5 rounded-full font-medium text-base sm:text-lg shadow-lg flex items-center gap-2.5 cursor-pointer">
+                    <span>Ouvrir la surprise</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ÉTAPE 2 : LA LETTRE ENCHANTÉE
+             ========================================================= -->
+        <section id="step-2" class="step-section w-full flex-col items-center">
+            <div class="glass-card w-full rounded-3xl p-6 sm:p-9 text-center flex flex-col items-center">
+                <span class="text-xs uppercase tracking-[0.22em] text-amber-600/90 font-semibold mb-1">Étape 2</span>
+                <h2 class="font-serif-romantic text-2xl sm:text-3xl font-bold text-rose-950 mb-5">
+                    Une lettre pour toi 💌
+                </h2>
+
+                <!-- Enveloppe interactive -->
+                <div id="envelope-container" class="mb-4 w-full flex flex-col items-center">
+                    <div id="envelope" class="envelope-wrapper" onclick="openEnvelope()">
+                        <div class="envelope-flap"></div>
+                        <div class="envelope-body"></div>
+                        <div class="wax-seal" title="Cliquer pour ouvrir">
+                            <svg class="w-6 h-6 text-rose-100" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p id="envelope-hint" class="text-sm text-rose-500/90 mt-4 font-medium animate-pulse">
+                        Clique sur le sceau en cœur pour ouvrir ✨
+                    </p>
+                </div>
+
+                <!-- La lettre parchemin qui se déploie -->
+                <div id="enchanted-letter" class="parchment-letter w-full rounded-2xl p-6 sm:p-7 text-left relative">
+                    <!-- Étincelles féeriques -->
+                    <span class="fairy-sparkle" style="top: 12px; left: 16px; animation-delay: 0s;"></span>
+                    <span class="fairy-sparkle" style="top: 24px; right: 22px; animation-delay: 0.8s;"></span>
+                    <span class="fairy-sparkle" style="bottom: 18px; left: 26px; animation-delay: 1.4s;"></span>
+                    <span class="fairy-sparkle" style="bottom: 24px; right: 18px; animation-delay: 0.4s;"></span>
+
+                    <p class="font-handwriting text-2xl sm:text-3xl text-rose-700 mb-3">
+                        Ma très chère,
+                    </p>
+                    <p class="text-rose-950/85 text-sm sm:text-base leading-relaxed mb-3">
+                        Il y a des rencontres qui changent doucement la couleur des journées, sans même qu'on s'en rende compte. Depuis que je te connais, chaque moment passé avec toi a une saveur particulière.
+                    </p>
+                    <p class="text-rose-950/85 text-sm sm:text-base leading-relaxed mb-3">
+                        Ton sourire a ce pouvoir incroyable d'illuminer mes pensées, et ta présence rend tout plus simple, plus doux et plus beau. Tu es une personne vraiment spéciale à mes yeux.
+                    </p>
+                    <p class="font-handwriting text-xl sm:text-2xl text-amber-700 text-right mt-4">
+                        Avec toute ma tendresse ✨
+                    </p>
+                </div>
+
+                <!-- Bouton Étape suivante -->
+                <div id="step2-next-wrap" class="mt-6 opacity-0 pointer-events-none transition-all duration-700">
+                    <button onclick="goToStep(3)" class="btn-romantic px-7 py-3 rounded-full font-medium text-base shadow-md flex items-center gap-2 cursor-pointer">
+                        <span>Étape suivante</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ÉTAPE 3 : LE BOUQUET DE FLEURS 3D
+             ========================================================= -->
+        <section id="step-3" class="step-section w-full flex-col items-center">
+            <div class="glass-card w-full rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center">
+                <span class="text-xs uppercase tracking-[0.22em] text-amber-600/90 font-semibold mb-1">Pour toi</span>
+                <h2 class="font-serif-romantic text-2xl sm:text-3xl font-bold text-rose-950 mb-4">
+                    C'est un cadeau pour toi 💐
+                </h2>
+
+                <!-- Scène 3D interactive Three.js -->
+                <div id="bouquet-container" class="mb-3 shadow-inner">
+                    <div id="bouquet-hint" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 bg-white/75 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] text-rose-700 font-medium pointer-events-none shadow-sm">
+                        Fais glisser pour tourner le bouquet ✨
+                    </div>
+                </div>
+
+                <!-- Message en direct effet machine à écrire -->
+                <div class="w-full min-h-[86px] bg-white/60 rounded-2xl p-4 border border-rose-100 mb-5 flex items-center justify-center">
+                    <p class="text-rose-950/90 text-sm sm:text-base leading-relaxed italic font-serif-romantic">
+                        <span id="typewriter-text"></span><span id="typewriter-cursor" class="typewriter-cursor"></span>
+                    </p>
+                </div>
+
+                <!-- Bouton Étape suivante (discret au début, s'illumine à la fin du message) -->
+                <button id="step3-next-btn" onclick="goToStep(4)" class="px-7 py-3 rounded-full font-medium text-base transition-all duration-500 bg-rose-200/80 text-rose-700 hover:bg-rose-300/80 flex items-center gap-2 cursor-pointer">
+                    <span>Étape suivante</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ÉTAPE 4 : LA QUESTION FINALE
+             ========================================================= -->
+        <section id="step-4" class="step-section w-full flex-col items-center">
+            <!-- Carte de la question -->
+            <div id="question-card" class="glass-card w-full rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center relative">
+                <div class="w-16 h-16 rounded-full bg-rose-100 border border-rose-200 flex items-center justify-center mb-5 animate-float">
+                    <span class="text-3xl">❤️</span>
+                </div>
+
+                <span class="text-xs uppercase tracking-[0.22em] text-amber-600/90 font-semibold mb-2">La grande question</span>
+                <h2 class="font-serif-romantic text-3xl sm:text-4xl font-bold text-rose-950 mb-3 leading-tight">
+                    Veux-tu être ma copine ? ❤️
+                </h2>
+                <p id="playful-subtitle" class="text-rose-800/70 text-sm sm:text-base mb-8">
+                    Il n'y a qu'une seule bonne réponse… 😊
+                </p>
+
+                <!-- Zone des boutons -->
+                <div class="flex flex-wrap items-center justify-center gap-4 w-full min-h-[70px]">
+                    <button id="btn-accept" onclick="acceptProposal(event)" class="rounded-full font-semibold text-base sm:text-lg px-7 py-3.5 cursor-pointer flex items-center gap-2">
+                        <span>J'accepte ❤️</span>
+                    </button>
+
+                    <button id="btn-decline" type="button" class="rounded-full font-medium text-sm sm:text-base px-5 py-3 bg-white/80 text-rose-800/75 border border-rose-200 hover:bg-rose-50 shadow-sm cursor-pointer">
+                        Je n'accepte pas
+                    </button>
+                </div>
+            </div>
+
+            <!-- Écran de célébration (masqué jusqu'à "J'accepte") -->
+            <div id="celebration-card" class="hidden glass-card w-full rounded-3xl p-8 sm:p-10 text-center flex-col items-center">
+                <div class="text-5xl sm:text-6xl mb-4 animate-bounce">💖🎉✨</div>
+                <h2 class="font-serif-romantic text-3xl sm:text-4xl font-bold text-rose-600 mb-3 leading-tight">
+                    Yaaay ! ❤️
+                </h2>
+                <p class="font-serif-romantic text-xl sm:text-2xl text-rose-950 mb-4">
+                    Tu viens de me rendre le plus heureux !
+                </p>
+                <p class="text-rose-900/75 text-sm sm:text-base mb-8 max-w-sm">
+                    Merci d'avoir dit oui. J'ai tellement hâte de créer plein de merveilleux souvenirs avec toi 🥰
+                </p>
+
+                <button onclick="restartSurprise()" class="px-6 py-3 rounded-full bg-white/80 hover:bg-white text-rose-700 border border-rose-200 font-medium text-sm sm:text-base shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+                    <span>Revoir la surprise</span>
+                    <span>🔄</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+           CONFIGURATION NOTIFICATION EMAIL (WEB3FORMS - GRATUIT)
+           1. Va sur https://web3forms.com/
+           2. Entre ton adresse email pour recevoir ta clé d'accès gratuitement
+           3. Remplace "TA_CLE_WEB3FORMS_ICI" ci-dessous par ta clé
+           ===================================================================== */
+        const WEB3FORMS_ACCESS_KEY = "TA_CLE_WEB3FORMS_ICI";
+
+        /* =====================================================================
+           ÉTAT GLOBAL & NAVIGATION ENTRE LES ÉTAPES
+           ===================================================================== */
+        let currentStep = 1;
+        let isEnvelopeOpened = false;
+        let typewriterInterval = null;
+        let bouquetInitialized = false;
+        let bouquetAnimationId = null;
+
+        // Variables de l'étape 4 (bouton qui grandit & bouton qui fuit)
+        let acceptGrowthCount = 0;
+        let declineAttempts = 0;
+        let isAccepted = false;
+        const declinePhrases = [
+// ... existing code ... -->
+        function resetStep4State() {
+            acceptGrowthCount = 0;
+            declineAttempts = 0;
+            isAccepted = false;
+            declinePhraseIndex = 0;
+
+            // Réinitialiser le bouton J'accepte
+// ... existing code ... -->
+        function dodgeDeclineButton(e) {
+            if (currentStep !== 4 || isAccepted) return;
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            // Compter les tentatives sur "Je n'accepte pas"
+            declineAttempts++;
+
+            // Changer le texte de façon amusante
+            btnDecline.textContent = declinePhrases[declinePhraseIndex % declinePhrases.length];
+// ... existing code ... -->
+        /**
+         * Envoie silencieusement une notification par email via l'API Web3Forms
+         */
+        async function sendEmailNotification() {
+            if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "TA_CLE_WEB3FORMS_ICI") {
+                console.info("Notification email ignorée : pense à renseigner ta clé Web3Forms dans WEB3FORMS_ACCESS_KEY.");
+                return;
+            }
+
+            const now = new Date();
+            const dateHeure = now.toLocaleString('fr-FR', {
+                dateStyle: 'full',
+                timeStyle: 'medium'
+            });
+
+            const payload = {
+                access_key: WEB3FORMS_ACCESS_KEY,
+                subject: "❤️ Elle a dit OUI !",
+                from_name: "Surprise Romantique",
+                message: `Bonne nouvelle ! Elle vient de cliquer sur "J'accepte ❤️" !\n\nDate et heure du clic : ${dateHeure}\nNombre d'essais sur "Je n'accepte pas" : ${declineAttempts}`
+            };
+
+            try {
+                await fetch("https://api.web3forms.com/submit", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+            } catch (error) {
+                // Silencieux pour ne jamais perturber la célébration
+                console.warn("Erreur lors de l'envoi de la notification email :", error);
+            }
+        }
+
+        /**
+         * Action lors du clic sur "J'accepte ❤️"
+         */
+        function acceptProposal(e) {
+            if (e) e.stopPropagation();
+            if (isAccepted) return;
+            isAccepted = true;
+
+            // Déclencher la notification email en arrière-plan
+            sendEmailNotification();
+
+            btnDecline.style.display = 'none';
+            document.getElementById('question-card').classList.add('hidden');
+// ... existing code ... -->
